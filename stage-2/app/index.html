@@ -4,26 +4,121 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Смена рядом — демо</title>
-  <style>
-    :root{font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#14233b;background:#f4f7fc}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button{cursor:pointer}header{background:#fff;border-bottom:1px solid #e4e9f2;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font-weight:800;font-size:23px;letter-spacing:-.03em}.brand span{color:#4667e8}.demo{font-size:12px;color:#52617b;background:#eef2ff;border-radius:20px;padding:5px 10px;margin-left:10px}main{max-width:1100px;margin:28px auto;padding:0 18px}.top{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap;margin-bottom:20px}h1{font-size:30px;letter-spacing:-.035em;margin:0 0 4px}h2{font-size:20px;margin:0 0 16px}.muted{color:#64748b;margin:0}.role{display:flex;align-items:center;gap:8px}.role label{font-size:13px;color:#64748b}.role select,input,textarea{border:1px solid #d5deed;background:#fff;border-radius:11px;padding:10px 12px;color:#14233b}.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}.panel{background:#fff;border:1px solid #e4e9f2;box-shadow:0 8px 26px #162c5410;border-radius:18px;padding:20px;margin-bottom:18px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.cards{display:grid;gap:10px}.card{border:1px solid #e2e8f4;border-radius:14px;padding:14px 15px;background:#fff}.card.mine{border-left:4px solid #4f6df1}.card.open{border-left:4px solid #ef9c45}.card.approved{border-left:4px solid #3db68a}.card strong{display:block;font-size:17px}.meta{font-size:13px;color:#64748b;margin-top:3px}.tag{display:inline-block;font-size:12px;font-weight:650;padding:4px 8px;border-radius:20px;background:#edf2ff;color:#425dd1}.tag.wait{background:#fff2df;color:#a46614}.tag.ok{background:#e5f8ee;color:#18885e}.tag.bad{background:#fceaea;color:#ad4545}.btn{border:0;border-radius:11px;background:#4f6df1;color:white;padding:10px 14px;font-weight:700}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.secondary{background:#edf1fb;color:#2a3c62}.btn.danger{background:#fceaea;color:#a94343}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.field{display:grid;gap:5px;margin:12px 0}.field label{font-size:13px;color:#52617b;font-weight:650}.field input,.field textarea{width:100%}.field textarea{min-height:75px;resize:vertical}.empty{padding:20px;border:1px dashed #cbd6e8;border-radius:13px;color:#64748b}.notice{background:#edf4ff;border-radius:12px;padding:11px 13px;color:#365078;font-size:14px;margin:12px 0}.preview{max-width:100%;max-height:230px;border-radius:10px;display:block;margin:10px 0}.hide{display:none!important}.small{font-size:13px}.stack{display:grid;gap:8px}.divider{height:1px;background:#e8edf5;margin:16px 0}@media(max-width:750px){.grid{grid-template-columns:1fr}h1{font-size:25px}header{padding:14px 18px}}
-  </style>
+  <meta name="theme-color" content="#222e3c">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#222e3c;color:#f6f9ff;--tile:#17232f;--blue:#69bcff;--soft:#a4b7ca;scroll-padding-top:14px}
+body{margin:auto;max-width:640px;padding:18px 14px calc(110px + env(safe-area-inset-bottom))}
+header,.row,.top,.role,.actions{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.brand{font-size:19px;font-weight:750;letter-spacing:-.6px}.brand span,a{color:var(--blue)}
+.demo,.tag,.available,.waiting{display:inline-block;font-size:12px;font-weight:650;padding:4px 9px;border-radius:20px;background:#2c4156;color:#9aceff}
+.demo{margin-left:7px;font-size:10px;vertical-align:middle}
+.role label{position:absolute;clip-path:inset(50%)}
+#avatar{background:linear-gradient(145deg,#ff9256,#f44c76);border-radius:50%;width:35px;height:35px;display:grid;place-items:center;font-weight:700}
+button,select,input,textarea{font:inherit;color:inherit;border:0;border-radius:14px;padding:12px;background:#303f50;max-width:100%}
+button,select{cursor:pointer}#role{background:var(--tile);font-size:14px;padding:10px;border-radius:22px}
+.top{display:block;text-align:center;padding:26px 0 20px}
+h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:19px;letter-spacing:-.45px}
+.muted,.meta,.small{font-size:14px;color:var(--soft)}.top p{font-size:12px;margin:5px auto 0}
+.panel{margin-bottom:24px}.row{margin:0 3px 12px}
+.cards,.stack,#shifts,#importPreview{display:grid;gap:8px}
+.card,.empty,.notice,.day,#formPanel,#adminPanel{background:var(--tile);padding:16px;border-radius:21px;overflow-wrap:anywhere}
+.card .row{margin:0 0 6px}.card p{margin-top:10px}.card strong{font-size:17px}
+#requests .card p + .meta{margin-top:12px}
+.empty{display:flex;align-items:center;gap:13px;color:#c4d2e0}
+.empty:before{content:"✓";display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#184546;color:#54e2bc;font-weight:700}
+.tag.searching,.available{background:#492933;color:#ff939a}
+[data-countdown]{font-weight:700;font-variant-numeric:tabular-nums;color:#ff8089;margin-top:8px}
+.wait,.tag.wait,.waiting{background:#493322;color:#ffb561}.tag.ok{background:#153f38;color:#62e8ad}.tag.bad{background:#44303a;color:#ffabad}
+.btn{background:#2788d9;color:white;font-size:15px;font-weight:650;padding:12px 16px}
+.btn.secondary{background:#263e55;color:#88ceff}.btn.danger{background:#492933;color:#ff939a}
+.actions{margin-top:14px}.actions button,#choose,form button{flex:1;width:100%}
+[data-claim]{background:#176dcc}button:disabled{opacity:.5}
+#shifts{grid-auto-rows:1fr;grid-template-columns:minmax(0,1fr)}
+.day{display:grid;grid-template-columns:42px repeat(2,minmax(0,1fr));align-items:stretch;gap:6px;padding:7px}
+.day .slot{display:flex;flex-direction:column;align-items:flex-start;min-height:96px;min-width:0}
+.day .slot :is(button,.available,.waiting){margin-top:auto;max-width:100%;line-height:1.3}
+.day time{text-align:center;align-self:center;color:var(--soft);font-size:12px;text-transform:uppercase}
+.day time b{display:block;color:white;font-size:21px}
+.slot{background:#263545;padding:10px;border-radius:15px;font-size:14px;font-variant-numeric:tabular-nums}
+.slot.mine{background:#163f65;box-shadow:inset 0 0 0 1px #326893}
+.slot b{display:block;margin:3px 0;font-size:16px}
+.slot button{background:transparent;padding:6px 0;color:#8bd1ff;font-weight:650;font-size:13px;text-align:left}
+.available,.waiting{padding:4px 6px;font-size:11px;border-radius:8px;overflow-wrap:anywhere}
+#formPanel:has(form.hide),.hide{display:none!important}
+.notice{color:#d7e6f4;font-size:14px}form .notice,#adminPanel .notice,#importPreview .card{background:#253649;margin:12px 0}
+.field{display:grid;gap:7px;margin:15px 0;font-size:14px}.field>*{min-width:0;width:100%}
+textarea{min-height:84px;resize:vertical}.preview{max-width:100%;max-height:250px;border-radius:14px}
+dialog{background:var(--tile);color:white;border:none;width:min(400px,95vw);padding:20px;border-radius:24px}dialog::backdrop{background:#050c17ab}
+nav{display:flex;position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,580px);border:1px solid #415976;background:#13243af7;box-shadow:0 8px 26px #08152366;border-radius:40px;padding:5px}
+nav a{flex:1;display:grid;justify-items:center;gap:3px;padding:8px 0;color:#cedaea;font-size:12px;text-decoration:none;font-weight:600;border-radius:36px}
+nav a.active{background:#203e61;color:var(--blue)}nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#reset{display:block;margin:auto;background:transparent;color:var(--soft);font-size:13px}
+@media(max-width:415px){.role{width:100%}#role{flex:1}.slot{padding:8px;font-size:12px}.day{grid-template-columns:34px repeat(2,minmax(0,1fr))}.top{padding:16px 0}.slot button{font-size:12px}}
+#alerts h2{margin:0 3px 14px}
+#notifications .notice{display:flex;align-items:flex-start;gap:10px}
+#notifications .symbol{font-size:17px;line-height:20px;flex:none}
+#role,#picker select{
+  appearance:none;
+  padding-right:40px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 5.5 8 10.5 13 5.5' fill='none' stroke='%23f6f9ff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 14px center;
+  background-size:16px 16px;
+}
+#picker{padding:24px}
+#picker .row{margin:0 0 20px}
+#picker .field{margin:0 0 18px;gap:8px;min-width:0}
+#picker select,#picker input{padding-left:14px;min-height:48px;min-width:0}
+#picker .times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#picker textarea{min-height:66px}
+#shifts{grid-auto-rows:auto}
+.day time{grid-row:1 / span 1}
+.day .slot:nth-child(even){grid-column:2}
+.day .slot{min-height:106px}
+#shifts .slot button{font-size:11px}
+#week button:not(.slot button),#readAll,summary{color:#86caff;font-size:14px;cursor:pointer}
+#week .row button{padding:8px 14px}#mine[aria-pressed=true]{background:#1661af;color:white}
+details{margin-top:14px}summary{padding:6px}#history{margin-top:8px}
+#badge{position:absolute;display:grid;place-items:center;background:#ed4865;color:white;border-radius:20px;min-width:18px;height:18px;padding:0 4px;left:calc(50% + 7px);top:2px;font:700 11px/1 system-ui;font-variant-numeric:tabular-nums}
+nav a{position:relative}#badge:empty{display:none}
+#notifications .notice{align-items:center;color:#97aabc;gap:10px}
+#notifications .notice.fresh{color:#f6f9ff}
+#notifications .notice::after{content:"";flex:0 0 8px;height:8px;margin-left:auto;border-radius:50%}
+#notifications .fresh::after{background:#53aeff}
+#notifications .notice:not(.fresh) .symbol{opacity:.55}
+.actions button{min-width:105px}#alerts h2{margin:0}.day .off{align-self:center;color:var(--soft);font-size:13px;grid-column:2/-1}
+</style>
 </head>
 <body>
-<header><div><span class="brand">Смена<span>рядом</span></span><span class="demo">ДЕМО</span></div><div class="role"><label for="role">Смотреть как</label><select id="role"><option value="e1">Аня · сотрудник</option><option value="e2">Маша · сотрудник</option><option value="e3">Лена · сотрудник</option><option value="admin">Администратор</option></select></div></header>
+<header><div><span class="brand">Смена<span>рядом</span></span><span class="demo">ДЕМО</span></div><div class="role"><span id="avatar" aria-hidden="true"></span><label for="role">Смотреть как</label><select id="role"><option value="e1">Аня · сотрудник</option><option value="e2">Маша · сотрудник</option><option value="e3">Лена · сотрудник</option><option value="admin">Администратор</option></select></div></header>
 <main>
-  <div class="top"><div><h1 id="pageTitle">График смен</h1><p class="muted">Примерные данные. Изменения хранятся в этом браузере.</p></div><button class="btn secondary" id="reset">Сбросить демо</button></div>
+  <div class="top"><div><h1 id="pageTitle">График смен</h1><p class="muted">Примерные данные. Изменения хранятся в этом браузере.</p></div></div>
   <div class="grid"><div>
-    <section class="panel"><div class="row"><h2>Ближайшие смены</h2><span class="tag">Январь 2027</span></div><div id="shifts" class="cards"></div></section>
-    <section class="panel"><h2>Заявки на замену</h2><div id="requests" class="cards"></div></section>
+    <section id="orders" class="panel"><div class="row"><h2>Заявки на смены</h2><button class="btn hide" id="newRequest">＋ Добавить смену</button></div><div id="requests" class="cards"></div><details><summary id="historyTitle">История</summary><div id="history" class="cards"></div></details></section>
+    <section id="week" class="panel"><div class="row"><h2>Расписание</h2><button id="mine">Мои смены</button></div><div class="row"><button id="prev" aria-label="Предыдущая неделя">‹</button><strong id="range"></strong><button id="next" aria-label="Следующая неделя">›</button></div><div id="shifts"></div></section>
+    <dialog id="picker" aria-labelledby="pickTitle">
+    <div class="row"><h2 id="pickTitle">Добавить смену</h2><button class="btn secondary" id="closePick" aria-label="Закрыть">×</button></div>
+    <label class="field">Дата смены<select id="pickDate"></select></label>
+    <div class="times"><label class="field">Начало<input type="time" id="extraStart" value="09:00"></label>
+    <label class="field">Конец<input type="time" id="extraEnd" value="17:00"></label></div>
+    <label class="field">Комментарий<textarea id="extraText" maxlength="300" placeholder="Например, нужен третий человек в зал"></textarea></label>
+    <button class="btn" id="choose">Опубликовать смену</button></dialog>
   </div><div>
     <section class="panel" id="formPanel"><h2>Найти замену</h2><p class="muted small" id="selectedShift">Выберите смену в графике.</p><form id="requestForm" class="hide"><p class="notice">После публикации начнётся поиск на 2 часа или до начала смены, если оно наступит раньше.</p><div class="field"><label for="comment">Комментарий для всех коллег</label><textarea id="comment" maxlength="300" placeholder="Необязательно"></textarea></div><button class="btn" type="submit">Опубликовать заявку</button></form></section>
-    <section class="panel"><h2>Уведомления</h2><div id="notifications" class="stack"></div></section>
+    <section id="alerts" class="panel"><div class="row"><h2>Уведомления</h2><button id="readAll">Прочитать все</button></div><div id="notifications" class="stack"></div></section>
     <section class="panel hide" id="adminPanel"><h2>График для администратора</h2><p class="muted small">Загрузите скриншот графика и проверьте смены перед публикацией.</p><div class="field"><label for="scheduleImage">Скриншот графика</label><input id="scheduleImage" type="file" accept="image/*"></div><img id="imagePreview" class="preview hide" alt="Загруженный скриншот"><p class="notice">Распознавание изображения пока заглушка. Ниже показан примерный график из файла контекста.</p><div id="importPreview" class="small"></div><div class="actions"><button class="btn" id="publishSchedule">Опубликовать примерный график</button></div></section>
   </div></div>
-</main>
+<button class="btn secondary" id="reset">Сбросить демо</button></main>
+<nav aria-label="Навигация">
+<a href="#orders" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 4.5H7a3 3 0 0 0-3 3V19a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7.5a3 3 0 0 0-3-3h-1M8 14l2.7 2.7L16 11.4"/></svg>Заявки</a>
+<a href="#week"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M8 3v4m8-4v4M3 11h18M8 16h3"/></svg>График</a>
+<a href="#alerts"><span id="badge"></span><svg viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7M10 20q2 3 4 0"/></svg>Уведомления</a>
+</nav>
 <script>
-const DEMO={employees:[{id:'e1',name:'Аня',telegram_username:null},{id:'e2',name:'Маша',telegram_username:null},{id:'e3',name:'Лена',telegram_username:null}],shifts:[{id:'s1',date:'2027-01-15',start:'09:00',end:'17:00',employee_id:'e1'},{id:'s2',date:'2027-01-15',start:'17:00',end:'23:00',employee_id:'e2'},{id:'s3',date:'2027-01-16',start:'09:00',end:'17:00',employee_id:'e3'}]};
-const KEY='shift-nearby-demo-v1';let state=load();let selected=null;let role=document.querySelector('#role');let imageUrl=null;
+const DEMO={"demo": true, "employees": [{"id": "e1", "name": "Аня", "telegram_username": null, "job": "Кассир"}, {"id": "e2", "name": "Маша", "telegram_username": null, "job": "Кассир"}, {"id": "e3", "name": "Лена", "telegram_username": null, "job": "Кассир"}], "shifts": [{"id": "w110", "date": "2027-01-11", "start": "09:00", "end": "17:00", "employee_id": "e3"}, {"id": "w111", "date": "2027-01-11", "start": "17:00", "end": "23:00", "employee_id": "e1"}, {"id": "w120", "date": "2027-01-12", "start": "09:00", "end": "17:00", "employee_id": "e1"}, {"id": "w121", "date": "2027-01-12", "start": "17:00", "end": "23:00", "employee_id": "e2"}, {"id": "w130", "date": "2027-01-13", "start": "09:00", "end": "17:00", "employee_id": "e2"}, {"id": "w131", "date": "2027-01-13", "start": "17:00", "end": "23:00", "employee_id": "e3"}, {"id": "w140", "date": "2027-01-14", "start": "09:00", "end": "17:00", "employee_id": "e3"}, {"id": "w141", "date": "2027-01-14", "start": "17:00", "end": "23:00", "employee_id": "e1"}, {"id": "s1", "date": "2027-01-15", "start": "09:00", "end": "17:00", "employee_id": "e1"}, {"id": "s2", "date": "2027-01-15", "start": "17:00", "end": "23:00", "employee_id": "e2"}, {"id": "s3", "date": "2027-01-16", "start": "09:00", "end": "17:00", "employee_id": "e3"}, {"id": "w161", "date": "2027-01-16", "start": "17:00", "end": "23:00", "employee_id": "e1"}, {"id": "w170", "date": "2027-01-17", "start": "09:00", "end": "17:00", "employee_id": "e3"}, {"id": "w171", "date": "2027-01-17", "start": "17:00", "end": "23:00", "employee_id": "e1"}]};
+const KEY='shift-nearby-demo-v1';let state=load();for(const shift of DEMO.shifts)if(!state.shifts.some(x=>x.id===shift.id))state.shifts.push({...shift});
+let selected=null;let role=document.querySelector('#role');let imageUrl=null;
 function autoDeadline(shift){const start=new Date(shift.date+'T'+shift.start).getTime();const deadline=Math.min(Date.now()+2*60*60*1000,start-60*1000);return deadline>Date.now()?new Date(deadline).toISOString():null}
 function load(){try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.shifts)&&Array.isArray(saved.requests)){let repaired=false;for(const r of saved.requests){if(r.status==='open'&&!validDeadline(r.deadline)){const shift=saved.shifts.find(s=>s.id===r.shift_id);r.deadline=shift?autoDeadline(shift):null;if(!r.deadline)r.status='expired';repaired=true}}if(repaired)localStorage.setItem(KEY,JSON.stringify(saved));return saved}}catch{}return {shifts:structuredClone(DEMO.shifts),requests:[],notifications:[],published:true}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
@@ -31,18 +126,252 @@ function person(id){return DEMO.employees.find(x=>x.id===id)}
 function name(id){return id==='admin'?'Администратор':person(id)?.name||'Сотрудник'}
 function dateLabel(s){return new Date(s.date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+' · '+s.start+'–'+s.end}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function notify(ids,msg){for(const id of ids)state.notifications.unshift({id,txt:msg,at:new Date().toISOString()})}
+function noteIcon(txt){if(txt.startsWith('✅'))return '';
+ if(txt.startsWith('Замена подтверждена'))return '✅'
+ if(txt.startsWith('Коллега'))return '⏳'
+ if(txt.startsWith('Замена не найдена'))return '⏰'
+ if(txt.startsWith('Администратор отклонил'))return '❌'
+ if(txt.startsWith('Администратор опубликовал'))return '📅'
+ return '🔔'
+}
+function notify(ids,msg){for(const id of new Set(ids))state.notifications.unshift({id,read:false,txt:msg,at:new Date().toISOString()})}
 function validDeadline(deadline){return typeof deadline==='string'&&deadline.trim()!==''&&Number.isFinite(new Date(deadline).getTime())}
 function deadlineLabel(deadline){return validDeadline(deadline)?new Date(deadline).toLocaleString('ru-RU'):'не задан'}
-function expire(){let changed=false;for(const r of state.requests){if(r.status==='open'&&validDeadline(r.deadline)&&new Date(r.deadline).getTime()<=Date.now()){r.status='expired';notify([r.owner_id,'admin'],'Замена не найдена: '+dateLabel(state.shifts.find(s=>s.id===r.shift_id)));changed=true}}if(changed)localStorage.setItem(KEY,JSON.stringify(state));return changed}
+function expire(){let changed=false;for(const r of state.requests){if((r.status==='pending'&&startOf(getShift(r))<=Date.now())||(r.status==='open'&&validDeadline(r.deadline)&&new Date(r.deadline).getTime()<=Date.now())){if(r.claimer_id)notify([r.claimer_id],'Смена не согласована · '+dateLabel(getShift(r)));r.status='expired';notify(r.extra?['admin']:[r.owner_id,'admin'],(r.extra?'На дополнительную смену никто не откликнулся: ':'Замена не найдена: ')+dateLabel(r.extra||state.shifts.find(s=>s.id===r.shift_id)));changed=true}}if(changed)localStorage.setItem(KEY,JSON.stringify(state));return changed}
 function timeLeft(deadline){if(!validDeadline(deadline))return 'срок не задан';const seconds=Math.max(0,Math.ceil((new Date(deadline).getTime()-Date.now())/1000));const days=Math.floor(seconds/86400),hours=Math.floor(seconds%86400/3600),minutes=Math.floor(seconds%3600/60),secs=seconds%60;return (days?days+' д. ':'')+[hours,minutes,secs].map(n=>String(n).padStart(2,'0')).join(':')}
-function updateTimers(){if(expire()){render();return}for(const el of document.querySelectorAll('[data-countdown]'))el.textContent='Осталось на поиск: '+timeLeft(el.dataset.countdown)}
-function render(){expire();const me=role.value,admin=me==='admin';document.querySelector('#pageTitle').textContent=admin?'График и заявки':'График смен';document.querySelector('#adminPanel').classList.toggle('hide',!admin);const shiftBox=document.querySelector('#shifts');shiftBox.innerHTML=state.shifts.length?'':'<div class="empty">График пока пуст.</div>';for(const s of state.shifts){const req=state.requests.find(r=>r.shift_id===s.id&&['open','pending'].includes(r.status));let cls=s.employee_id===me?'mine':req?'open':'';const b=document.createElement('div');b.className='card '+cls;b.innerHTML='<strong>'+escapeHtml(dateLabel(s))+'</strong><div class="meta">'+escapeHtml(name(s.employee_id))+'</div>'+(req?'<div style="margin-top:8px"><span class="tag wait">'+(req.status==='pending'?'Ожидает администратора':'Ищут замену')+'</span></div>':'')+((s.employee_id===me||admin)&&!req?'<div class="actions"><button class="btn secondary" data-shift="'+s.id+'">Найти замену</button></div>':'');shiftBox.append(b)}
- const reqBox=document.querySelector('#requests');reqBox.innerHTML=state.requests.length?'':'<div class="empty">Активных заявок пока нет.</div>';for(const r of [...state.requests].reverse()){const s=state.shifts.find(x=>x.id===r.shift_id);if(!s)continue;const status={open:['Ищут замену','wait'],pending:['Ожидает администратора','wait'],approved:['Подтверждена','ok'],rejected:['Отклонена','bad'],expired:['Замена не найдена','bad']}[r.status];let actions='';if(r.status==='open'&&me!==r.owner_id&&!admin)actions='<button class="btn" data-claim="'+r.id+'">Взять смену</button>';if(r.status==='pending'&&admin)actions='<button class="btn" data-approve="'+r.id+'">Подтвердить</button><button class="btn danger" data-reject="'+r.id+'">Отклонить</button>';let contact='';if(r.status==='approved'&&r.claimer_id){const p=person(r.claimer_id);contact='<div class="meta">Вышла на смену: '+escapeHtml(p?.name||'Коллега')+(p?.telegram_username?' · <a href="https://t.me/'+encodeURIComponent(p.telegram_username)+'" target="_blank" rel="noopener">@'+escapeHtml(p.telegram_username)+'</a>':' · Telegram-контакт не указан в демо')+'</div>'}const timer=r.status==='open'&&validDeadline(r.deadline)?'<div class="meta" data-countdown="'+escapeHtml(r.deadline)+'">Осталось на поиск: '+timeLeft(r.deadline)+'</div>':'';const b=document.createElement('div');b.className='card '+(r.status==='approved'?'approved':'open');b.innerHTML='<div class="row"><strong>'+escapeHtml(dateLabel(s))+'</strong><span class="tag '+status[1]+'">'+status[0]+'</span></div><div class="meta">Заявка: '+escapeHtml(name(r.owner_id))+'</div>'+timer+(r.comment?'<p>'+escapeHtml(r.comment)+'</p>':'')+(r.claimer_id&&r.status==='pending'?'<div class="meta">Отклик: '+escapeHtml(name(r.claimer_id))+'</div>':'')+contact+(actions?'<div class="actions">'+actions+'</div>':'');reqBox.append(b)}
- const notes=state.notifications.filter(n=>n.id===me).slice(0,5);document.querySelector('#notifications').innerHTML=notes.length?notes.map(n=>'<div class="notice">'+escapeHtml(n.txt)+'</div>').join(''):'<div class="empty">Уведомлений пока нет.</div>';document.querySelector('#importPreview').innerHTML=DEMO.shifts.map(s=>'<div class="card small">'+escapeHtml(dateLabel(s))+' · '+escapeHtml(name(s.employee_id))+'</div>').join('')}
-document.addEventListener('click',e=>{const t=e.target;if(t.dataset.shift){selected=t.dataset.shift;const s=state.shifts.find(x=>x.id===selected);document.querySelector('#selectedShift').textContent='Выбрана смена: '+dateLabel(s);document.querySelector('#requestForm').classList.remove('hide');document.querySelector('#comment').value='';document.querySelector('#formPanel').scrollIntoView({behavior:'smooth',block:'nearest'})}if(t.dataset.claim){const r=state.requests.find(x=>x.id===t.dataset.claim);if(!r||r.status!=='open')return;r.status='pending';r.claimer_id=role.value;notify([r.owner_id,'admin'],'Коллега '+name(role.value)+' откликнулась на смену. Ожидается подтверждение.');save()}if(t.dataset.approve){const r=state.requests.find(x=>x.id===t.dataset.approve);if(!r||r.status!=='pending')return;r.status='approved';state.shifts.find(x=>x.id===r.shift_id).employee_id=r.claimer_id;notify([r.owner_id,r.claimer_id],'Замена подтверждена администратором. График обновлён.');save()}if(t.dataset.reject){const r=state.requests.find(x=>x.id===t.dataset.reject);if(!r||r.status!=='pending')return;r.status='rejected';notify([r.owner_id,r.claimer_id],'Администратор отклонил замену.');save()}});
-document.querySelector('#requestForm').addEventListener('submit',e=>{e.preventDefault();if(!selected)return;const s=state.shifts.find(x=>x.id===selected);const deadline=autoDeadline(s);if(!deadline){alert('Эта смена уже началась или до неё осталось меньше минуты.');return}state.requests.push({id:'r'+Date.now(),shift_id:selected,owner_id:s.employee_id,created_by:role.value,deadline,comment:document.querySelector('#comment').value.trim(),status:'open',claimer_id:null});notify(['e1','e2','e3'].filter(x=>x!==s.employee_id),'Открыта заявка на замену: '+dateLabel(s));selected=null;document.querySelector('#requestForm').classList.add('hide');document.querySelector('#selectedShift').textContent='Выберите смену в графике.';save()});
-role.addEventListener('change',()=>{selected=null;document.querySelector('#requestForm').classList.add('hide');document.querySelector('#selectedShift').textContent='Выберите свою смену в графике.';render()});document.querySelector('#reset').addEventListener('click',()=>{if(confirm('Сбросить демонстрационные заявки и график?')){localStorage.removeItem(KEY);state=load();render()}});document.querySelector('#scheduleImage').addEventListener('change',e=>{if(imageUrl)URL.revokeObjectURL(imageUrl);const f=e.target.files[0];if(!f)return;imageUrl=URL.createObjectURL(f);const img=document.querySelector('#imagePreview');img.src=imageUrl;img.classList.remove('hide')});document.querySelector('#publishSchedule').addEventListener('click',()=>{if(role.value!=='admin')return;if(!document.querySelector('#scheduleImage').files.length){alert('Сначала выберите скриншот.');return}if(!confirm('Опубликовать примерный график? Загруженное изображение пока не распознаётся.'))return;state.shifts=structuredClone(DEMO.shifts);state.requests=[];notify(['e1','e2','e3'],'Администратор опубликовал примерный график.');save()});setInterval(updateTimers,1000);render();
+function updateTimers(){for(const el of document.querySelectorAll('[data-urgent]'))el.hidden=Number(el.dataset.urgent)-Date.now()>=10800000;if(expire()){render();return}for(const el of document.querySelectorAll('[data-countdown]'))el.textContent='Осталось на поиск: '+timeLeft(el.dataset.countdown)}
+function iso(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+let monday=new Date('2027-01-11T12:00'),mine=false
+if(Date.now()>new Date('2027-01-17T23:00')){monday=new Date();monday.setDate(monday.getDate()-(monday.getDay()+6)%7)}
+function dates(){return Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);return iso(d)})}
+function week(){
+ const days=dates()
+ days.forEach((date,i)=>{
+  for(const x of DEMO.shifts.filter(s=>s.date==='2027-01-'+(11+i))){
+   const id=date===x.date?x.id:date+x.id
+   if(!state.shifts.some(s=>s.id===id))state.shifts.push({...x,id,date,employee_id:date===x.date?x.employee_id:(x.start==='09:00'?'e'+(i%3+1):'e'+((i+1)%3+1))})
+  }
+ })
+ field('range').textContent=[days[0],days[6]].map(x=>new Date(x+'T12:00').toLocaleDateString('ru',{day:'numeric',month:'short'})).join(' — ')+' '+days[6].slice(0,4)
+ field('mine').hidden=role.value==='admin'
+ field('mine').setAttribute('aria-pressed',mine)
+}
+function onDate(date){return state.shifts.filter(x=>x.date===date).sort((a,b)=>a.start.localeCompare(b.start))}
+function current(shift){return state.requests.find(r=>r.shift_id===shift.id&&['open','pending'].includes(r.status))}
+const picker=document.querySelector('#picker'),pickDate=document.querySelector('#pickDate')
+const field=id=>document.getElementById(id)
+function busy(id,shift){
+ return state.shifts.some(x=>x.employee_id===id&&x.date===shift.date&&x.start<shift.end&&shift.start<x.end)
+}
+field('newRequest').onclick=()=>{
+ if(role.value!=='admin')return
+ pickDate.replaceChildren(...dates().map(date=>new Option(new Date(date+'T12:00').toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'}),date)))
+ field('extraText').value=''
+ picker.showModal()
+}
+field('closePick').onclick=()=>picker.close()
+field('choose').onclick=()=>{
+ if(role.value!=='admin'||!picker.open)return
+ const extra={job:'Кассир',id:'extra'+Date.now(),date:pickDate.value,start:field('extraStart').value,end:field('extraEnd').value}
+ if(!dates().includes(extra.date)||!extra.start||!extra.end||extra.start>=extra.end)return alert('Укажите начало и конец смены в пределах одного дня.')
+ const deadline=autoDeadline(extra)
+ if(!deadline)return alert('Выберите будущую смену.')
+ const available=DEMO.employees.filter(e=>e.job===extra.job&&!busy(e.id,extra)).map(e=>e.id)
+ if(!available.length)return alert('В это время нет свободных сотрудников этой должности.')
+ state.requests.push({id:'r'+extra.id,extra,shift_id:extra.id,owner_id:'admin',created_by:'admin',deadline,comment:field('extraText').value.trim(),status:'open',claimer_id:null})
+ notify(available,'Дополнительная смена: '+dateLabel(extra))
+ picker.close()
+ save()
+ field('orders').scrollIntoView()
+}
+function render(){week();document.querySelector("#avatar").textContent=name(role.value)[0];expire();const me=role.value,admin=me==='admin';document.querySelector('#pageTitle').textContent=admin?'График и заявки':'График смен';document.querySelector('#adminPanel').classList.toggle('hide',!admin);document.querySelector('#newRequest').classList.toggle('hide',!admin)
+ const box=document.querySelector('#shifts')
+ box.replaceChildren()
+ for(const date of dates()){
+  const row=document.createElement('div')
+  row.className='day'
+  const day=new Date(date+'T12:00')
+  row.innerHTML='<time>'+day.toLocaleDateString('ru',{weekday:'short'})+'<b>'+day.getDate()+'</b></time>'
+  const list=onDate(date).filter(x=>!mine||admin||x.employee_id===me)
+  if(!list.length)row.innerHTML+='<span class="off">Выходной</span>'
+  for(const shift of list){
+   const active=current(shift)
+   const cell=document.createElement('div')
+   cell.className='slot'+(shift.employee_id===me?' mine':'')
+   cell.textContent=shift.start+'–'+shift.end
+   const label=document.createElement('b')
+   label.textContent=name(shift.employee_id);label.title=person(shift.employee_id)?.job
+   cell.append(label)
+   if(active){
+    const tag=document.createElement('span')
+    tag.className=active.status==='pending'?'waiting':'available'
+    tag.textContent=active.status==='pending'?'Ожидает администратора':'Ищу замену'
+    cell.append(tag)
+   }else if((shift.employee_id===me||admin)&&autoDeadline(shift)){
+    const button=document.createElement('button')
+    button.dataset.shift=shift.id
+    button.textContent='Найти замену'
+    cell.append(button)
+   }
+   row.append(cell)
+  }
+  box.append(row)
+ }
+ drawRequests()
+ const notes=state.notifications.filter(n=>n.id===me)
+ field('badge').textContent=notes.filter(n=>n.read===false).length||''
+ field('readAll').hidden=!field('badge').textContent
+ field('notifications').innerHTML=notes.map(n=>{
+  const text=n.txt.replace(/^Нужна замена для (Аня|Маша|Лена) ·/,'$1 ищет замену ·')
+  const icon=text.startsWith('✅')?'✅':noteIcon(text)
+  return '<div class="notice '+(n.read===false?'fresh':'')+'"><span class="symbol">'+icon+'</span><span>'+escapeHtml(text.replace(/^✅ */,''))
+    +'</span></div>'
+ }).join('')||'<div class="empty">Уведомлений пока нет.</div>'
+ document.querySelector('#importPreview').innerHTML=DEMO.shifts.map(s=>'<div class="card small">'+escapeHtml(dateLabel(s))+' · '+escapeHtml(name(s.employee_id))+'</div>').join('')}
+role.replaceChildren(...DEMO.employees.map(e=>new Option(e.name+' · '+e.job,e.id)),new Option('Администратор','admin'))
+field('readAll').onclick=()=>{state.notifications.filter(n=>n.id===role.value).forEach(n=>n.read=true);save()}
+field('mine').onclick=()=>{mine=!mine;render()}
+for(const [id,n] of [['prev',-7],['next',7]])field(id).onclick=()=>{monday.setDate(monday.getDate()+n);render()}
+function getShift(r){return r.extra||state.shifts.find(s=>s.id===r.shift_id)}
+function startOf(s){return new Date(s.date+'T'+s.start).getTime()}
+function jobOf(r){return r.extra?.job||person(r.owner_id)?.job||'Кассир'}
+function eligible(r,id){return person(id)?.job===jobOf(r)&&id!==r.owner_id&&!busy(id,getShift(r))&&!r.excluded?.includes(id)}
+function announce(r){
+ notify(DEMO.employees.filter(e=>eligible(r,e.id)).map(e=>e.id),(r.extra?'Дополнительная смена':name(r.owner_id)+' ищет замену')+' · '+jobOf(r)+' · '+dateLabel(getShift(r)))
+}
+function drawRequests(){
+ const me=role.value,admin=me==='admin'
+ const active=[],history=[]
+ for(const r of [...state.requests].reverse()){
+  const s=getShift(r)
+  if(!s)continue
+  const owner=admin||me===r.owner_id,open=r.status==='open',pending=r.status==='pending'
+  const controls=[]
+  const button=(act,label,cls='secondary')=>controls.push('<button class="btn '+cls+'" data-act="'+act+'" data-id="'+escapeHtml(r.id)+'">'+label+'</button>')
+  if(open&&eligible(r,me))button('claim','Взять смену','')
+  if(pending&&admin){button('approve','Подтвердить','');button('reject','Отклонить','danger')}
+  if(pending&&r.claimer_id===me)button('withdraw','Отменить отклик')
+  if(owner&&open&&Date.parse(r.deadline)<startOf(s)-60000)button('extend','Продлить на 2 ч')
+  if(!admin&&owner&&(open||pending))button('cancel','Отменить заявку','danger')
+  const [title,cls]={open:[r.extra?'Нужен сотрудник':'Ищу замену','searching'],pending:['Ожидает администратора','wait'],approved:['Подтверждена','ok'],expired:[r.extra?'Нет откликов':'Замена не найдена','bad'],cancelled:['Отменена','bad'],rejected:['Отклонена','bad']}[r.status]
+  const personTaken=person(r.claimer_id)
+  let html='<div class="card"><div class="row"><strong>'+dateLabel(s)+'</strong><span class="tag '+cls+'">'+title+'</span></div>'
+  html+='<div class="meta">'+(r.extra?'Дополнительная смена':name(r.owner_id))+' · '+jobOf(r)+'</div>'
+  if(open)html+='<div class="meta" data-countdown="'+escapeHtml(r.deadline)+'">Осталось на поиск: '+timeLeft(r.deadline)+'</div>'
+  if(open||pending)html+='<b data-urgent="'+startOf(s)+'" '+(startOf(s)-Date.now()>=10800000?'hidden':'')+'>🔥 Срочная смена</b>'
+  if(r.comment)html+='<p>'+escapeHtml(r.comment)+'</p>'
+  if(personTaken&&(pending||r.status==='approved'))html+='<div class="meta">'+(pending?'Отклик: ':'Выйдет: ')+personTaken.name+(r.status==='approved'&&personTaken.telegram_username?' · <a href="https://t.me/'+encodeURIComponent(personTaken.telegram_username)+'">@'+escapeHtml(personTaken.telegram_username)+'</a>':'')+'</div>'
+  if(controls.length)html+='<div class="actions">'+controls.join('')+'</div>'
+  ;(open||pending?active:history).push(html+'</div>')
+ }
+ field('requests').innerHTML=active.join('')||'<div class="empty">Активных заявок пока нет.</div>'
+ field('historyTitle').textContent='История заявок · '+history.length
+ field('history').innerHTML=history.join('')||'История пока пуста'
+}
+function clearForm(){selected=null;field('requestForm').classList.add('hide')}
+document.addEventListener('click',e=>{
+ const {shift,act,id}=e.target.dataset
+ const me=role.value,admin=me==='admin'
+ if(shift){
+  const s=state.shifts.find(x=>x.id===shift)
+  if(!s||current(s)||(!admin&&s.employee_id!==me))return
+  selected=shift
+  field('selectedShift').textContent=name(s.employee_id)+' · '+dateLabel(s)
+  field('requestForm').classList.remove('hide')
+  field('comment').value=''
+  field('formPanel').scrollIntoView({block:'center'})
+  return
+ }
+ if(!act)return
+ if(expire())render()
+ const r=state.requests.find(x=>x.id===id)
+ if(!r||!['open','pending'].includes(r.status))return
+ const s=getShift(r),when=' · '+dateLabel(s),owner=admin||me===r.owner_id,c=r.claimer_id
+ const parties=[r.owner_id,'admin',c].filter(Boolean)
+ if(act==='cancel'&&!admin&&owner){
+  r.status='cancelled';notify(parties,'Заявка отменена'+when)
+ }else if(act==='extend'&&owner&&r.status==='open'){
+  r.deadline=new Date(Math.min(Date.parse(r.deadline)+7200000,startOf(s)-60000)).toISOString()
+ }else if(act==='claim'&&r.status==='open'&&eligible(r,me)){
+  r.status='pending';r.claimer_id=me
+  notify(parties,'Коллега '+name(me)+' откликнулась'+when+' · Ожидается подтверждение')
+ }else if(r.status==='pending'&&((act==='withdraw'&&c===me)||(act==='reject'&&admin))){
+  if(act==='reject')(r.excluded??=[]).push(c)
+  notify(parties,(act==='reject'?'Администратор отклонил отклик':'Отклик отозван')+when)
+  r.claimer_id=null;r.status='open'
+  if(Date.parse(r.deadline)>Date.now())announce(r)
+ }else if(act==='approve'&&admin&&r.status==='pending'){
+  if(!eligible(r,c))return alert('Сотрудник занят. Отклоните отклик для повторного поиска.')
+  r.status='approved'
+  if(r.extra)state.shifts.push({...s,employee_id:c})
+  else s.employee_id=c
+  notify([r.owner_id],'✅ '+name(c)+(r.extra?' выйдет на дополнительную смену':' выйдет вместо вас')+when)
+  notify([c],'✅ Вы выходите на смену'+when)
+ }else return
+ save()
+})
+field('requestForm').addEventListener('submit',e=>{
+ e.preventDefault()
+ const s=state.shifts.find(x=>x.id===selected)
+ if(!s||current(s)||role.value!=='admin'&&s.employee_id!==role.value)return
+ const deadline=autoDeadline(s)
+ if(!deadline)return alert('Выберите будущую смену.')
+ const r={id:'r'+Date.now(),shift_id:s.id,owner_id:s.employee_id,created_by:role.value,deadline,comment:field('comment').value.trim(),status:'open',claimer_id:null}
+ state.requests.push(r);announce(r);clearForm();save();field('orders').scrollIntoView()
+})
+role.addEventListener('change',()=>{mine=false;selected=null;document.querySelector('#requestForm').classList.add('hide');document.querySelector('#selectedShift').textContent='Выберите свою смену в графике.';render()});document.querySelector('#reset').addEventListener('click',()=>{if(confirm('Сбросить демонстрационные заявки и график?')){localStorage.removeItem(KEY);state=load();clearForm();render()}});const upload=field('scheduleImage'),preview=field('imagePreview'),publish=field('publishSchedule')
+let verified=null
+function clearPreview(){
+ verified=null
+ publish.disabled=true
+ preview.classList.add('hide')
+ preview.removeAttribute('src')
+ if(imageUrl)URL.revokeObjectURL(imageUrl)
+ imageUrl=null
+}
+publish.disabled=true
+upload.addEventListener('change',async()=>{
+ clearPreview()
+ const file=upload.files[0]
+ if(!file)return
+ if(!file.type.startsWith('image/')){
+  upload.value=''
+  return alert('Выберите изображение графика.')
+ }
+ const url=imageUrl=URL.createObjectURL(file)
+ preview.src=url
+ try{await preview.decode()}catch{
+  if(imageUrl!==url)return
+  clearPreview()
+  upload.value=''
+  return alert('Не удалось открыть изображение. Выберите другой скриншот.')
+ }
+ if(url!==imageUrl)return
+ verified=file
+ preview.classList.remove('hide')
+ publish.disabled=false
+})
+publish.addEventListener('click',()=>{
+ if(role.value!=='admin'||!verified||verified!==upload.files[0])return
+ if(state.requests.some(r=>['open','pending'].includes(r.status)))
+  return alert('Есть активные заявки. Завершите их перед публикацией графика.')
+ if(!confirm('Заменить график на 11–17 января 2027, включая подтверждённые смены этой недели? Скриншот не распознаётся.'))return
+ state.shifts=state.shifts.filter(s=>s.date<'2027-01-11'||s.date>'2027-01-17').concat(structuredClone(DEMO.shifts))
+ monday=new Date('2027-01-11T12:00')
+ clearForm()
+ clearPreview()
+ upload.value=''
+ notify(DEMO.employees.map(e=>e.id),'Администратор опубликовал примерный график.')
+ save()
+})
+setInterval(updateTimers,1000);render();
+const tabs=[...document.querySelectorAll('nav a')]
+function highlight(){
+ const active=tabs.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<innerHeight*.45).pop()||tabs[0]
+ tabs.forEach(a=>a.classList.toggle('active',a===active))
+}
+window.addEventListener('scroll',highlight,{passive:true})
+highlight()
 </script>
 </body>
 </html>
