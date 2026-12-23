@@ -1,0 +1,13 @@
+{
+  "demo": true,
+  "employees": [
+    { "id": "e1", "name": "Аня", "telegram_username": null },
+    { "id": "e2", "name": "Маша", "telegram_username": null },
+    { "id": "e3", "name": "Лена", "telegram_username": null }
+  ],
+  "shifts": [
+    { "id": "s1", "date": "2027-01-15", "start": "09:00", "end": "17:00", "employee_id": "e1" },
+    { "id": "s2", "date": "2027-01-15", "start": "17:00", "end": "23:00", "employee_id": "e2" },
+    { "id": "s3", "date": "2027-01-16", "start": "09:00", "end": "17:00", "employee_id": "e3" }
+  ]
+}
