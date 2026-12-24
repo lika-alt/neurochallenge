@@ -79,7 +79,16 @@ nav a.active{background:#203e61;color:var(--blue)}nav svg{width:23px;height:23px
 #shifts .slot button{font-size:11px}
 #week button:not(.slot button),#readAll,summary{color:#86caff;font-size:14px;cursor:pointer}
 #week .row button{padding:8px 14px}#mine[aria-pressed=true]{background:#1661af;color:white}
-details{margin-top:14px}summary{padding:6px}#history{margin-top:8px}
+details{margin-top:14px}
+#historyTitle{display:flex;align-items:center;gap:12px;padding:16px;background:var(--tile);border-radius:21px;list-style:none;color:#f6f9ff;font-size:15px;font-weight:600;cursor:pointer}
+#historyTitle::-webkit-details-marker{display:none}
+#historyTitle .history-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#263e55;color:#88ceff;flex:none}
+#historyTitle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#historyCount{margin-left:auto;background:#303f50;color:#c7d7e8;border-radius:16px;min-width:26px;padding:3px 8px;text-align:center;font-size:12px}
+#historyTitle .history-chevron{width:16px;height:16px;color:#a4b7ca;flex:none}
+details[open] .history-chevron{transform:rotate(180deg)}
+#historyTitle:focus-visible{outline:2px solid #69bcff;outline-offset:3px}
+#history{margin-top:10px}
 #badge{position:absolute;display:grid;place-items:center;background:#ed4865;color:white;border-radius:20px;min-width:18px;height:18px;padding:0 4px;left:calc(50% + 7px);top:2px;font:700 11px/1 system-ui;font-variant-numeric:tabular-nums}
 nav a{position:relative}#badge:empty{display:none}
 #notifications .notice{align-items:center;color:#97aabc;gap:10px}
@@ -87,7 +96,33 @@ nav a{position:relative}#badge:empty{display:none}
 #notifications .notice::after{content:"";flex:0 0 8px;height:8px;margin-left:auto;border-radius:50%}
 #notifications .fresh::after{background:#53aeff}
 #notifications .notice:not(.fresh) .symbol{opacity:.55}
-.actions button{min-width:105px}#alerts h2{margin:0}.day .off{align-self:center;color:var(--soft);font-size:13px;grid-column:2/-1}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));grid-auto-rows:1fr;align-items:stretch}
+.actions button{min-width:0;min-height:48px;height:100%;line-height:1.35}
+#notifications time{display:block;margin-top:5px;font-size:12px;color:var(--soft)}#alerts h2{margin:0}.day .off{align-self:center;color:var(--soft);font-size:13px;grid-column:2/-1}
+#orders .row{justify-content:flex-start}
+#newRequest{display:block;width:100%;min-height:48px;margin:0 0 20px;text-align:center}
+#historyTitle{margin:0 0 0 auto;gap:7px}
+#historyTitle,#week #mine{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:0;border-radius:14px;background:#263e55;color:#88ceff;font-size:14px;font-weight:650;line-height:1.4}
+#week #mine[aria-pressed=true]{background:#1661af;color:white}
+#historyTitle{background:#303b48;color:#a4b0bd;font-weight:400}
+#historyTitle>span{font-size:21px;line-height:1}
+#historyDialog{width:min(580px,94vw);max-height:90dvh;padding:24px;border-radius:28px;overflow:hidden}
+#historyDialog h2{font-size:24px}
+#historyClose{border-radius:50%;width:40px;height:40px;padding:0;font-size:26px}
+.history-month{margin:22px 0 14px}
+.history-month strong{text-transform:capitalize}
+.history-month button{border-radius:50%;width:40px;height:40px;padding:0;font-size:25px}
+#history{max-height:55dvh;overflow-y:auto;scrollbar-width:thin;margin:0}
+.history-day{margin:0;border-bottom:1px solid #354354}
+.history-day summary{list-style:none;padding:17px 10px;display:flex;align-items:center;justify-content:space-between;color:#edf4fc;font-size:15px;gap:12px}
+.history-day summary::-webkit-details-marker{display:none}
+.history-day small{display:block;color:#a4b7ca;margin-top:5px;font-size:13px}
+.history-day .day-arrow{font-size:23px}
+.history-day[open] .day-arrow{transform:rotate(90deg)}
+.history-day.today{background:#243d56;border-radius:16px}
+.history-items{display:grid;gap:10px;padding:0 10px 16px}
+.history-items .card{background:#263545}
+#historyToday{width:100%;margin-top:20px;background:#293b4e;font-size:14px}
 </style>
 </head>
 <body>
@@ -95,7 +130,8 @@ nav a{position:relative}#badge:empty{display:none}
 <main>
   <div class="top"><div><h1 id="pageTitle">График смен</h1><p class="muted">Примерные данные. Изменения хранятся в этом браузере.</p></div></div>
   <div class="grid"><div>
-    <section id="orders" class="panel"><div class="row"><h2>Заявки на смены</h2><button class="btn hide" id="newRequest">＋ Добавить смену</button></div><div id="requests" class="cards"></div><details><summary id="historyTitle">История</summary><div id="history" class="cards"></div></details></section>
+    <button class="btn hide" id="newRequest">＋ Добавить смену</button>
+    <section id="orders" class="panel"><div class="row"><h2>Заявки на смены</h2><button id="historyTitle" aria-haspopup="dialog"><span aria-hidden="true">↶</span> История</button></div><div id="requests" class="cards"></div></section>
     <section id="week" class="panel"><div class="row"><h2>Расписание</h2><button id="mine">Мои смены</button></div><div class="row"><button id="prev" aria-label="Предыдущая неделя">‹</button><strong id="range"></strong><button id="next" aria-label="Следующая неделя">›</button></div><div id="shifts"></div></section>
     <dialog id="picker" aria-labelledby="pickTitle">
     <div class="row"><h2 id="pickTitle">Добавить смену</h2><button class="btn secondary" id="closePick" aria-label="Закрыть">×</button></div>
@@ -110,6 +146,11 @@ nav a{position:relative}#badge:empty{display:none}
     <section class="panel hide" id="adminPanel"><h2>График для администратора</h2><p class="muted small">Загрузите скриншот графика и проверьте смены перед публикацией.</p><div class="field"><label for="scheduleImage">Скриншот графика</label><input id="scheduleImage" type="file" accept="image/*"></div><img id="imagePreview" class="preview hide" alt="Загруженный скриншот"><p class="notice">Распознавание изображения пока заглушка. Ниже показан примерный график из файла контекста.</p><div id="importPreview" class="small"></div><div class="actions"><button class="btn" id="publishSchedule">Опубликовать примерный график</button></div></section>
   </div></div>
 <button class="btn secondary" id="reset">Сбросить демо</button></main>
+<dialog id="historyDialog" aria-labelledby="historyHeading">
+<div class="row"><h2 id="historyHeading">История заявок</h2><button id="historyClose" aria-label="Закрыть историю">×</button></div>
+<div class="row history-month"><button id="historyPrev" aria-label="Предыдущий месяц">‹</button><strong id="historyMonth"></strong><button id="historyNext" aria-label="Следующий месяц">›</button></div>
+<div id="history"></div>
+</dialog>
 <nav aria-label="Навигация">
 <a href="#orders" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 4.5H7a3 3 0 0 0-3 3V19a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7.5a3 3 0 0 0-3-3h-1M8 14l2.7 2.7L16 11.4"/></svg>Заявки</a>
 <a href="#week"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M8 3v4m8-4v4M3 11h18M8 16h3"/></svg>График</a>
@@ -120,7 +161,7 @@ const DEMO={"demo": true, "employees": [{"id": "e1", "name": "Аня", "telegram
 const KEY='shift-nearby-demo-v1';let state=load();for(const shift of DEMO.shifts)if(!state.shifts.some(x=>x.id===shift.id))state.shifts.push({...shift});
 let selected=null;let role=document.querySelector('#role');let imageUrl=null;
 function autoDeadline(shift){const start=new Date(shift.date+'T'+shift.start).getTime();const deadline=Math.min(Date.now()+2*60*60*1000,start-60*1000);return deadline>Date.now()?new Date(deadline).toISOString():null}
-function load(){try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.shifts)&&Array.isArray(saved.requests)){let repaired=false;for(const r of saved.requests){if(r.status==='open'&&!validDeadline(r.deadline)){const shift=saved.shifts.find(s=>s.id===r.shift_id);r.deadline=shift?autoDeadline(shift):null;if(!r.deadline)r.status='expired';repaired=true}}if(repaired)localStorage.setItem(KEY,JSON.stringify(saved));return saved}}catch{}return {shifts:structuredClone(DEMO.shifts),requests:[],notifications:[],published:true}}
+function load(){try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.shifts)&&Array.isArray(saved.requests)){let repaired=false;for(const r of saved.requests){if(r.status==='open'&&!validDeadline(r.deadline)){const shift=r.extra||saved.shifts.find(s=>s.id===r.shift_id);r.deadline=shift?autoDeadline(shift):null;if(!r.deadline)r.status='expired';repaired=true}}if(repaired)localStorage.setItem(KEY,JSON.stringify(saved));return saved}}catch{}return {shifts:structuredClone(DEMO.shifts),requests:[],notifications:[],published:true}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
 function person(id){return DEMO.employees.find(x=>x.id===id)}
 function name(id){return id==='admin'?'Администратор':person(id)?.name||'Сотрудник'}
@@ -137,7 +178,22 @@ function noteIcon(txt){if(txt.startsWith('✅'))return '';
 function notify(ids,msg){for(const id of new Set(ids))state.notifications.unshift({id,read:false,txt:msg,at:new Date().toISOString()})}
 function validDeadline(deadline){return typeof deadline==='string'&&deadline.trim()!==''&&Number.isFinite(new Date(deadline).getTime())}
 function deadlineLabel(deadline){return validDeadline(deadline)?new Date(deadline).toLocaleString('ru-RU'):'не задан'}
-function expire(){let changed=false;for(const r of state.requests){if((r.status==='pending'&&startOf(getShift(r))<=Date.now())||(r.status==='open'&&validDeadline(r.deadline)&&new Date(r.deadline).getTime()<=Date.now())){if(r.claimer_id)notify([r.claimer_id],'Смена не согласована · '+dateLabel(getShift(r)));r.status='expired';notify(r.extra?['admin']:[r.owner_id,'admin'],(r.extra?'На дополнительную смену никто не откликнулся: ':'Замена не найдена: ')+dateLabel(r.extra||state.shifts.find(s=>s.id===r.shift_id)));changed=true}}if(changed)localStorage.setItem(KEY,JSON.stringify(state));return changed}
+function expire(){
+ let changed=false
+ for(const r of state.requests){
+  const s=getShift(r)
+  const unconfirmed=r.status==='pending'&&s&&startOf(s)<=Date.now()
+  const noResponse=r.status==='open'&&validDeadline(r.deadline)&&Date.parse(r.deadline)<=Date.now()
+  if(!unconfirmed&&!noResponse)continue
+  r.status='expired'
+  r.expired_reason=unconfirmed?'unconfirmed':'no_response'
+  const message=unconfirmed?'Отклик не подтверждён вовремя':r.extra?'На дополнительную смену никто не откликнулся':'Замена не найдена'
+  notify([r.owner_id,'admin',r.claimer_id].filter(Boolean),message+(s?' · '+dateLabel(s):''))
+  changed=true
+ }
+ if(changed)localStorage.setItem(KEY,JSON.stringify(state))
+ return changed
+}
 function timeLeft(deadline){if(!validDeadline(deadline))return 'срок не задан';const seconds=Math.max(0,Math.ceil((new Date(deadline).getTime()-Date.now())/1000));const days=Math.floor(seconds/86400),hours=Math.floor(seconds%86400/3600),minutes=Math.floor(seconds%3600/60),secs=seconds%60;return (days?days+' д. ':'')+[hours,minutes,secs].map(n=>String(n).padStart(2,'0')).join(':')}
 function updateTimers(){for(const el of document.querySelectorAll('[data-urgent]'))el.hidden=Number(el.dataset.urgent)-Date.now()>=10800000;if(expire()){render();return}for(const el of document.querySelectorAll('[data-countdown]'))el.textContent='Осталось на поиск: '+timeLeft(el.dataset.countdown)}
 function iso(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
@@ -146,12 +202,6 @@ if(Date.now()>new Date('2027-01-17T23:00')){monday=new Date();monday.setDate(mon
 function dates(){return Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);return iso(d)})}
 function week(){
  const days=dates()
- days.forEach((date,i)=>{
-  for(const x of DEMO.shifts.filter(s=>s.date==='2027-01-'+(11+i))){
-   const id=date===x.date?x.id:date+x.id
-   if(!state.shifts.some(s=>s.id===id))state.shifts.push({...x,id,date,employee_id:date===x.date?x.employee_id:(x.start==='09:00'?'e'+(i%3+1):'e'+((i+1)%3+1))})
-  }
- })
  field('range').textContent=[days[0],days[6]].map(x=>new Date(x+'T12:00').toLocaleDateString('ru',{day:'numeric',month:'short'})).join(' — ')+' '+days[6].slice(0,4)
  field('mine').hidden=role.value==='admin'
  field('mine').setAttribute('aria-pressed',mine)
@@ -159,6 +209,7 @@ function week(){
 function onDate(date){return state.shifts.filter(x=>x.date===date).sort((a,b)=>a.start.localeCompare(b.start))}
 function current(shift){return state.requests.find(r=>r.shift_id===shift.id&&['open','pending'].includes(r.status))}
 const picker=document.querySelector('#picker'),pickDate=document.querySelector('#pickDate')
+let historyDate=new Date(),historyCards={}
 const field=id=>document.getElementById(id)
 function busy(id,shift){
  return state.shifts.some(x=>x.employee_id===id&&x.date===shift.date&&x.start<shift.end&&shift.start<x.end)
@@ -193,7 +244,7 @@ function render(){week();document.querySelector("#avatar").textContent=name(role
   const day=new Date(date+'T12:00')
   row.innerHTML='<time>'+day.toLocaleDateString('ru',{weekday:'short'})+'<b>'+day.getDate()+'</b></time>'
   const list=onDate(date).filter(x=>!mine||admin||x.employee_id===me)
-  if(!list.length)row.innerHTML+='<span class="off">Выходной</span>'
+  if(!list.length)row.innerHTML+='<span class="off">'+(onDate(date).length?'Нет ваших смен':'Смены не опубликованы')+'</span>'
   for(const shift of list){
    const active=current(shift)
    const cell=document.createElement('div')
@@ -225,7 +276,7 @@ function render(){week();document.querySelector("#avatar").textContent=name(role
   const text=n.txt.replace(/^Нужна замена для (Аня|Маша|Лена) ·/,'$1 ищет замену ·')
   const icon=text.startsWith('✅')?'✅':noteIcon(text)
   return '<div class="notice '+(n.read===false?'fresh':'')+'"><span class="symbol">'+icon+'</span><span>'+escapeHtml(text.replace(/^✅ */,''))
-    +'</span></div>'
+    +(validDeadline(n.at)?'<time datetime="'+escapeHtml(n.at)+'">'+escapeHtml(deadlineLabel(n.at))+'</time>':'')+'</span></div>'
  }).join('')||'<div class="empty">Уведомлений пока нет.</div>'
  document.querySelector('#importPreview').innerHTML=DEMO.shifts.map(s=>'<div class="card small">'+escapeHtml(dateLabel(s))+' · '+escapeHtml(name(s.employee_id))+'</div>').join('')}
 role.replaceChildren(...DEMO.employees.map(e=>new Option(e.name+' · '+e.job,e.id)),new Option('Администратор','admin'))
@@ -241,7 +292,7 @@ function announce(r){
 }
 function drawRequests(){
  const me=role.value,admin=me==='admin'
- const active=[],history=[]
+ const active=[],history=[];historyCards={}
  for(const r of [...state.requests].reverse()){
   const s=getShift(r)
   if(!s)continue
@@ -252,21 +303,23 @@ function drawRequests(){
   if(pending&&admin){button('approve','Подтвердить','');button('reject','Отклонить','danger')}
   if(pending&&r.claimer_id===me)button('withdraw','Отменить отклик')
   if(owner&&open&&Date.parse(r.deadline)<startOf(s)-60000)button('extend','Продлить на 2 ч')
-  if(!admin&&owner&&(open||pending))button('cancel','Отменить заявку','danger')
-  const [title,cls]={open:[r.extra?'Нужен сотрудник':'Ищу замену','searching'],pending:['Ожидает администратора','wait'],approved:['Подтверждена','ok'],expired:[r.extra?'Нет откликов':'Замена не найдена','bad'],cancelled:['Отменена','bad'],rejected:['Отклонена','bad']}[r.status]
+  if(owner&&(open||pending))button('cancel',r.extra?'Отменить смену':'Отменить заявку','danger')
+  const [title,cls]={open:[r.extra?'Нужен сотрудник':'Ищу замену','searching'],pending:['Ожидает администратора','wait'],approved:['Подтверждена','ok'],expired:[r.expired_reason==='unconfirmed'||r.claimer_id?'Не подтверждена вовремя':r.extra?'Нет откликов':'Замена не найдена','bad'],cancelled:['Отменена','bad'],rejected:['Отклонена','bad']}[r.status]
   const personTaken=person(r.claimer_id)
   let html='<div class="card"><div class="row"><strong>'+dateLabel(s)+'</strong><span class="tag '+cls+'">'+title+'</span></div>'
   html+='<div class="meta">'+(r.extra?'Дополнительная смена':name(r.owner_id))+' · '+jobOf(r)+'</div>'
   if(open)html+='<div class="meta" data-countdown="'+escapeHtml(r.deadline)+'">Осталось на поиск: '+timeLeft(r.deadline)+'</div>'
+  if(pending)html+='<div class="meta">Администратору нужно подтвердить до '+escapeHtml(deadlineLabel(new Date(startOf(s)).toISOString()))+'</div>'
   if(open||pending)html+='<b data-urgent="'+startOf(s)+'" '+(startOf(s)-Date.now()>=10800000?'hidden':'')+'>🔥 Срочная смена</b>'
   if(r.comment)html+='<p>'+escapeHtml(r.comment)+'</p>'
   if(personTaken&&(pending||r.status==='approved'))html+='<div class="meta">'+(pending?'Отклик: ':'Выйдет: ')+personTaken.name+(r.status==='approved'&&personTaken.telegram_username?' · <a href="https://t.me/'+encodeURIComponent(personTaken.telegram_username)+'">@'+escapeHtml(personTaken.telegram_username)+'</a>':'')+'</div>'
   if(controls.length)html+='<div class="actions">'+controls.join('')+'</div>'
   ;(open||pending?active:history).push(html+'</div>')
+  if(!open&&!pending)(historyCards[s.date]??=[]).push(html+'</div>')
  }
  field('requests').innerHTML=active.join('')||'<div class="empty">Активных заявок пока нет.</div>'
- field('historyTitle').textContent='История заявок · '+history.length
- field('history').innerHTML=history.join('')||'История пока пуста'
+ renderHistory()
+
 }
 function clearForm(){selected=null;field('requestForm').classList.add('hide')}
 document.addEventListener('click',e=>{
@@ -288,8 +341,8 @@ document.addEventListener('click',e=>{
  if(!r||!['open','pending'].includes(r.status))return
  const s=getShift(r),when=' · '+dateLabel(s),owner=admin||me===r.owner_id,c=r.claimer_id
  const parties=[r.owner_id,'admin',c].filter(Boolean)
- if(act==='cancel'&&!admin&&owner){
-  r.status='cancelled';notify(parties,'Заявка отменена'+when)
+ if(act==='cancel'&&owner){
+  r.status='cancelled';notify(parties,(r.extra?'Дополнительная смена отменена':'Заявка отменена')+when)
  }else if(act==='extend'&&owner&&r.status==='open'){
   r.deadline=new Date(Math.min(Date.parse(r.deadline)+7200000,startOf(s)-60000)).toISOString()
  }else if(act==='claim'&&r.status==='open'&&eligible(r,me)){
@@ -365,6 +418,24 @@ publish.addEventListener('click',()=>{
  save()
 })
 setInterval(updateTimers,1000);render();
+function renderHistory(){
+ const y=historyDate.getFullYear(),m=historyDate.getMonth(),today=iso(new Date())
+ field('historyMonth').textContent=historyDate.toLocaleDateString('ru',{month:'long',year:'numeric'})
+ const prefix=y+'-'+String(m+1).padStart(2,'0')+'-'
+ const days=Object.keys(historyCards).filter(key=>key.startsWith(prefix)).sort().reverse()
+ field('history').innerHTML=days.map(key=>{
+ const d=new Date(key+'T12:00'),cards=historyCards[key]
+ const title=d.toLocaleDateString('ru',{day:'numeric',month:'long'})+' · '+(key===today?'Сегодня':d.toLocaleDateString('ru',{weekday:'long'}))
+ return '<details open class="history-day '+(key===today?'today':'')+'"><summary><span><b>'+title+'</b><small>Заявок: '+cards.length+'</small></span><span class="day-arrow">›</span></summary><div class="history-items">'+cards.join('')+'</div></details>'
+ }).join('')||'<p class="empty">В этом месяце завершённых заявок нет.</p>'
+}
+field('historyTitle').onclick=()=>{
+ const latest=Object.keys(historyCards).sort().pop()
+ historyDate=latest?new Date(latest+'T12:00'):new Date()
+ renderHistory();field('historyDialog').showModal();field('history').scrollTop=0
+}
+field('historyClose').onclick=()=>field('historyDialog').close()
+for(const [id,delta] of [['historyPrev',-1],['historyNext',1]])field(id).onclick=()=>{historyDate=new Date(historyDate.getFullYear(),historyDate.getMonth()+delta,1);renderHistory();field('history').scrollTop=0}
 const tabs=[...document.querySelectorAll('nav a')]
 function highlight(){
  const active=tabs.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<innerHeight*.45).pop()||tabs[0]
